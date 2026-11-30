@@ -500,6 +500,12 @@ function createHotelExpert({dataDir,send,resolveDevice,requireUser,csrfOk,jsonBo
     const localDate=v=>{const t=Date.parse(String(v||''));return Number.isFinite(t)?new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}).format(t):'';};
     const denied=new Set(['cancelled','canceled','anulowana','anulowany','no_show','checked_out','wymeldowany','rejected','odrzucona']);
     const label=welcomeName(code?.name);
+    // For 301 a code can be issued with the exact internal PMS booking number instead of a guest name.
+    const ref=String(room)==='301'
+      ? /^\s*rez(?:erwacja)?[ .:#_-]+(SISU-\d{4}-\d+)\s*$/i.exec(String(code?.name||''))?.[1]?.toUpperCase()
+      : null;
+    const refMatches=ref?alarmRawCache.reservations.filter(x=>String(x?.numer||'').trim().toUpperCase()===ref):[];
+    if(ref&&refMatches.length!==1)return null;
     const identity=x=>keyFor?keyFor(x):opaqueStayId(room,x);
     const found=alarmRawCache.reservations.filter(x=>{
       if(!x?.id||String(x.apartament)!==String(properties[0].id)||denied.has(String(x.status||'').trim().toLowerCase()))return false;
@@ -507,6 +513,7 @@ function createHotelExpert({dataDir,send,resolveDevice,requireUser,csrfOk,jsonBo
       if(key){try{return identity(x)===key;}catch{return false;}}
       if(x.przyjazd!==localDate(code.start_date)||x.wyjazd!==localDate(code.end_date))return false;
       const guest=welcomeName(x.gosc);
+      if(ref)return x===refMatches[0]&&['confirmed','potwierdzona'].includes(String(x.status||'').trim().toLowerCase());
       return /^(rez|rezerwacja) /.test(label)&&guest.length>=5&&(' '+label+' ').includes(' '+guest+' ');
     });
     if(found.length!==1)return null;
