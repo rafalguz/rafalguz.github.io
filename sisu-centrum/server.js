@@ -500,8 +500,8 @@ function createHotelExpert({dataDir,send,resolveDevice,requireUser,csrfOk,jsonBo
     const localDate=v=>{const t=Date.parse(String(v||''));return Number.isFinite(t)?new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}).format(t):'';};
     const denied=new Set(['cancelled','canceled','anulowana','anulowany','no_show','checked_out','wymeldowany','rejected','odrzucona']);
     const label=welcomeName(code?.name);
-    // For 301 a code can be issued with the exact internal PMS booking number instead of a guest name.
-    const ref=String(room)==='301'
+    // In a configured apartment, use the exact PMS booking number for reference-only labels.
+    const ref=ROOMS.includes(Number(room))&&/^\d{3}$/.test(String(room))
       ? /^\s*rez(?:erwacja)?[ .:#_-]+(SISU-\d{4}-\d+)\s*$/i.exec(String(code?.name||''))?.[1]?.toUpperCase()
       : null;
     const refMatches=ref?alarmRawCache.reservations.filter(x=>String(x?.numer||'').trim().toUpperCase()===ref):[];
