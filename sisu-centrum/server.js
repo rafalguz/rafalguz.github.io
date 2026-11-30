@@ -384,7 +384,7 @@ function createHotelExpert({dataDir,send,resolveDevice,requireUser,csrfOk,jsonBo
   function device(req,res){
     const tv=resolveDevice(req);
     if(!tv){send(res,401,{error:'Telewizor nie jest sparowany'});return null;}
-    if(tv.mode!=='room'||!['401','402','403','404','405','406'].includes(String(tv.room))){send(res,403,{error:'Dane pobytu dostępne tylko dla przypisanego apartamentu'});return null;}
+    if(tv.mode!=='room'||!['301','401','402','403','404','405','406'].includes(String(tv.room))){send(res,403,{error:'Dane pobytu dostępne tylko dla przypisanego apartamentu'});return null;}
     return tv;
   }
   async function api(cfg,route,method='GET',body=null,useWrite=false){
@@ -597,7 +597,7 @@ function createHotelExpert({dataDir,send,resolveDevice,requireUser,csrfOk,jsonBo
     if(req.method!=='GET'){send(res,405,{error:'Metoda nieobsługiwana'});return true;}
     const tv=device(req,res);if(!tv)return true;
     try{
-      if(['402','403','404','405','406'].includes(String(tv.room))){
+      if(['301','402','403','404','405','406'].includes(String(tv.room))){
         // Read only the active stay in this TV's assigned room. No guest contact
         // details or raw reservation identifier are needed by the TV display.
         const context=await alarmGuest(Number(tv.room));
