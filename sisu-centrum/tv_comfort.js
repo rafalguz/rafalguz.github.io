@@ -133,7 +133,18 @@ const ROOM304=Object.freeze({
     sypialnia:['binary_sensor.304_sypialnia_okno_kontaktron_contact']
   }
 });
-const MAPPED_ROOMS=Object.freeze({'304':ROOM304,'402':ROOM402,'403':ROOM403,'404':ROOM404,'405':ROOM405,'406':ROOM406});
+// 301: four verified lighting relays and two radiator zones.
+const ROOM301=Object.freeze({
+  lights:[
+    {id:'salon',name:'Salon',entity:'switch.301_salon_oswietlenie'},
+    {id:'stol',name:'Nad stołem',entity:'switch.301_nad_stolem_oswietlenie'},
+    {id:'przedpokoj',name:'Przedpokój / kuchnia',entity:'switch.301_przedpokoj_kuchnia_oswietlenie'},
+    {id:'lazienka',name:'Łazienka',entity:'switch.301_lazienka_oswietlenie'}
+  ],
+  climate:{ac:[],salon:['climate.301_salon_termostat'],lazienka:['climate.301_lazienka_termostat']},
+  windows:{salon:[],sypialnia:[]}
+});
+const MAPPED_ROOMS=Object.freeze({'301':ROOM301,'304':ROOM304,'402':ROOM402,'403':ROOM403,'404':ROOM404,'405':ROOM405,'406':ROOM406});
 
 const BASE=Object.freeze({ac:22,salon:22,sypialnia:22,lazienka:22});
 const RANGE=Object.freeze({ac:[21,23],salon:[19,23],sypialnia:[19,23],sypialnia_2:[19,23],lazienka:[19,23]});
