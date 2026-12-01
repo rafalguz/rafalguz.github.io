@@ -336,6 +336,7 @@ async function control401(body){
   return {kind,name:name||null,value,entity};
 }
 function createHotelExpert({dataDir,send,resolveDevice,requireUser,csrfOk,jsonBody,audit}){
+  const TV_STAY_ROOMS=new Set(["301","302","303","304","305","306","307","308","401","402","403","404","405","406"]);
   const OPTIONS=path.join(dataDir,'options.json');
   const LANGUAGE_FILE=path.join(dataDir,'sisu-reservation-languages.json');
   const STAY_SECRET_FILE=path.join(dataDir,'sisu-stay-secret');
@@ -384,7 +385,7 @@ function createHotelExpert({dataDir,send,resolveDevice,requireUser,csrfOk,jsonBo
   function device(req,res){
     const tv=resolveDevice(req);
     if(!tv){send(res,401,{error:'Telewizor nie jest sparowany'});return null;}
-    if(tv.mode!=='room'||!['301','401','402','403','404','405','406'].includes(String(tv.room))){send(res,403,{error:'Dane pobytu dostępne tylko dla przypisanego apartamentu'});return null;}
+    if(tv.mode!=='room'||!TV_STAY_ROOMS.has(String(tv.room))){send(res,403,{error:'Dane pobytu dostępne tylko dla przypisanego apartamentu'});return null;}
     return tv;
   }
   async function api(cfg,route,method='GET',body=null,useWrite=false){
@@ -604,7 +605,7 @@ function createHotelExpert({dataDir,send,resolveDevice,requireUser,csrfOk,jsonBo
     if(req.method!=='GET'){send(res,405,{error:'Metoda nieobsługiwana'});return true;}
     const tv=device(req,res);if(!tv)return true;
     try{
-      if(['301','402','403','404','405','406'].includes(String(tv.room))){
+      if(String(tv.room)!=='401'){
         // Read only the active stay in this TV's assigned room. No guest contact
         // details or raw reservation identifier are needed by the TV display.
         const context=await alarmGuest(Number(tv.room));
