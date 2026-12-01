@@ -221,7 +221,53 @@ const ROOM307=Object.freeze({
     ]
   }
 });
-const MAPPED_ROOMS=Object.freeze({'301':ROOM301,'304':ROOM304,'307':ROOM307,'308':ROOM308,'402':ROOM402,'403':ROOM403,'404':ROOM404,'405':ROOM405,'406':ROOM406});
+// 306: verified apartment lighting, radiator heads and read-only windows.
+const ROOM306=Object.freeze({
+  "lights": [
+    {
+      "id": "salon",
+      "name": "Salon",
+      "entity": "switch.306_salon_oswietlenie"
+    },
+    {
+      "id": "stol",
+      "name": "Nad stołem",
+      "entity": "switch.306_nad_stolem_oswietlenie"
+    },
+    {
+      "id": "kuchnia",
+      "name": "Kuchnia",
+      "entity": "switch.306_kuchnia_oswietlenie"
+    },
+    {
+      "id": "przedpokoj",
+      "name": "Przedpokój",
+      "entity": "switch.306_przedpokoj_oswietlenie"
+    },
+    {
+      "id": "lazienka",
+      "name": "Łazienka",
+      "entity": "switch.306_lazienka_oswietlenie"
+    }
+  ],
+  "climate": {
+    "salon": [
+      "climate.306_salon_termostat"
+    ],
+    "lazienka": [
+      "climate.306_lazienka_termostat"
+    ]
+  },
+  "windows": {
+    "salon": [
+      "binary_sensor.306_okno_2_kontaktron_contact",
+      "binary_sensor.306_salon_okno_1_kontaktron_contact",
+      "binary_sensor.306_salon_okno_3_kontaktron_contact"
+    ],
+    "sypialnia": []
+  }
+});
+const MAPPED_ROOMS=Object.freeze({'301':ROOM301,'304':ROOM304,'306':ROOM306,'307':ROOM307,'308':ROOM308,'402':ROOM402,'403':ROOM403,'404':ROOM404,'405':ROOM405,'406':ROOM406});
 
 const BASE=Object.freeze({ac:22,salon:22,sypialnia:22,lazienka:22});
 const RANGE=Object.freeze({ac:[21,23],salon:[19,23],sypialnia:[19,23],sypialnia_2:[19,23],lazienka:[19,23]});
@@ -300,7 +346,7 @@ module.exports=function createTvComfort({haApi,send,jsonBody,resolveDevice,audit
     return {ok:true,room:String(room),mode:'room',checkedAt:new Date().toISOString(),
       seasonal:{season:seasonLabel(),mode:seasonalMode()},lights,lightList,climate,
       windows:{acBlocked:false,interlockEnabled:false,
-        salonOpen:(room==='308'||room==='307')&&!usable(states.get(plan.windows.salon[0]))?null:anyWindowNotClosed(states,plan.windows.salon),
+        salonOpen:room==='306'?(plan.windows.salon.some(id=>states.get(id)?.state==='on')?true:plan.windows.salon.every(id=>states.get(id)?.state==='off')?false:null):(room==='308'||room==='307')&&!usable(states.get(plan.windows.salon[0]))?null:anyWindowNotClosed(states,plan.windows.salon),
         sypialniaOpen:room==='307'?(plan.windows.sypialnia.some(id=>states.get(id)?.state==='on')?true:plan.windows.sypialnia.every(id=>states.get(id)?.state==='off')?false:null):anyWindowNotClosed(states,plan.windows.sypialnia)}};
   }
   async function actionMapped(body,states,plan){
