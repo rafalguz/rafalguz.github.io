@@ -775,6 +775,13 @@ function tvSalonHost(room,zone='salon'){
 const {isIPv4}=require('node:net');
 const reservedWelcomeHosts=new Set(['192.168.1.238','192.168.1.210','192.168.1.230',
   ...['304','403','404','405','406'].flatMap(room=>[tvSalonHost(room),tvSalonHost(room,'sypialnia')])]);
+// Existing SmartThings entity IDs, scoped to one verified salon each.
+const exactWelcomeSalonEntities=Object.freeze({
+  "303": "media_player.iii_pietro_303_salon",
+  "305": "media_player.iii_pietro_305_salon",
+  "306": "media_player.iii_pietro_306_salon",
+  "308": "media_player.iii_pietro_55_crystal_uhd"
+});
 function readPrivateWelcomeTargets(){
   let entries;
   try{entries=JSON.parse(JSON.parse(fs.readFileSync(path.join(DATA,'options.json'),'utf8')).welcome_tv_targets||'{}');}
@@ -785,7 +792,8 @@ function readPrivateWelcomeTargets(){
     if(!ROOMS.includes(Number(room))||!/^\d{3}$/.test(room)||['304','401','402','403','404','405','406'].includes(room))continue;
     const host=x?.host,local=x?.entity;
     if(typeof host!=='string'||!isIPv4(host)||!/^192\.168\.1\./.test(host)||/\.(?:0|255)$/.test(host)||reservedWelcomeHosts.has(host))continue;
-    if(typeof local!=='string'||!new RegExp('^media_player\\.(?:apartament_)?'+room+'_(?:[a-z0-9]+_)*salon(?:_[a-z0-9]+)*$').test(local)||/sypialnia/.test(local))continue;
+    if(typeof local!=='string'||/sypialnia/.test(local))continue;
+    if(exactWelcomeSalonEntities[room]!==local&&!new RegExp('^media_player\\.(?:apartament_)?'+room+'_(?:[a-z0-9]+_)*salon(?:_[a-z0-9]+)*$').test(local))continue;
     valid.push([room,{host,local,power:local}]);
   }
   return Object.fromEntries(valid.filter(([,v])=>valid.filter(([,w])=>v.host===w.host||v.local===w.local).length===1));
