@@ -359,7 +359,25 @@ const ROOM303=Object.freeze({
     "sypialnia": []
   }
 });
-const MAPPED_ROOMS=Object.freeze({'301':ROOM301,'303':ROOM303,'304':ROOM304,'305':ROOM305,'306':ROOM306,'307':ROOM307,'308':ROOM308,'402':ROOM402,'403':ROOM403,'404':ROOM404,'405':ROOM405,'406':ROOM406});
+// 302: room-scoped lights, radiator heads and read-only windows.
+const ROOM302=Object.freeze({
+  lights:[
+    {id:'salon',name:'Salon',entity:'switch.302_salon_oswietlenie'},
+    {id:'stol',name:'Nad stołem',entity:'switch.302_nad_stolem_oswietlenie'},
+    {id:'kuchnia',name:'Kuchnia',entity:'switch.302_kuchnia_oswiatlenie'},
+    {id:'przedpokoj',name:'Przedpokój 1',entity:'switch.302_przedpokoj_oswietlenie'},
+    {id:'przedpokoj_2',name:'Przedpokój 2',entity:'switch.302_przedpokoj_2_oswietlenie'},
+    {id:'lazienka',name:'Łazienka',entity:'switch.302_lazienka_oswietlenie'},
+    {id:'sypialnia',name:'Sypialnia 1',entity:'switch.302_sypialnia_1_oswietlenie'},
+    {id:'sypialnia_2',name:'Sypialnia 2',entity:'switch.302_sypialnia_2_oswietlenie'}
+  ],
+  climate:{ac:[],salon:['climate.302_salon_termostat'],sypialnia:['climate.302_sypialnia_1_termostat'],
+    sypialnia_2:['climate.302_sypialnia_2_termostat'],lazienka:['climate.302_lazienka_termostat'],
+    przedpokoj:['climate.302_przedpokoj_termostat']},
+  windows:{salon:['binary_sensor.302_salon_okno_kontaktron_contact'],
+    sypialnia:['binary_sensor.302_sypialnia_1_okno_kontaktron_contact','binary_sensor.302_sypialnia_2_okno_1_kontaktron_contact']}
+});
+const MAPPED_ROOMS=Object.freeze({'301':ROOM301,'302':ROOM302,'303':ROOM303,'304':ROOM304,'305':ROOM305,'306':ROOM306,'307':ROOM307,'308':ROOM308,'402':ROOM402,'403':ROOM403,'404':ROOM404,'405':ROOM405,'406':ROOM406});
 
 const BASE=Object.freeze({ac:22,salon:22,sypialnia:22,lazienka:22});
 const RANGE=Object.freeze({ac:[21,23],salon:[19,23],sypialnia:[19,23],sypialnia_2:[19,23],lazienka:[19,23]});
@@ -439,7 +457,7 @@ module.exports=function createTvComfort({haApi,send,jsonBody,resolveDevice,audit
       seasonal:{season:seasonLabel(),mode:seasonalMode()},lights,lightList,climate,
       windows:{acBlocked:false,interlockEnabled:false,
         salonOpen:(room==='303'||room==='305'||room==='306')?(plan.windows.salon.some(id=>states.get(id)?.state==='on')?true:plan.windows.salon.every(id=>states.get(id)?.state==='off')?false:null):(room==='308'||room==='307')&&!usable(states.get(plan.windows.salon[0]))?null:anyWindowNotClosed(states,plan.windows.salon),
-        sypialniaOpen:(room==='305'||room==='307')?(plan.windows.sypialnia.some(id=>states.get(id)?.state==='on')?true:plan.windows.sypialnia.every(id=>states.get(id)?.state==='off')?false:null):anyWindowNotClosed(states,plan.windows.sypialnia)}};
+        sypialniaOpen:(room==='302'||room==='305'||room==='307')?(plan.windows.sypialnia.some(id=>states.get(id)?.state==='on')?true:plan.windows.sypialnia.every(id=>states.get(id)?.state==='off')?false:null):anyWindowNotClosed(states,plan.windows.sypialnia)}};
   }
   async function actionMapped(body,states,plan){
     if(!body||typeof body!=='object')throw err(400,'Nieprawidłowe polecenie');
