@@ -149,6 +149,7 @@ const ROOM308=Object.freeze({
   lights:[
     {id:'salon',name:'Salon',entity:'switch.308_salon_oswietlenie'},
     {id:'stol',name:'Nad stołem',entity:'switch.308_nad_stolem_oswietlenie'},
+    {id:'kuchnia',name:'Kuchnia',entity:'switch.308_kuchnia_oswietlenie'},
     {id:'przedpokoj',name:'Przedpokój',entity:'switch.308_przedpokoj_oswietlenie'},
     {id:'lazienka',name:'Łazienka',entity:'switch.308_lazienka_oswietlenie'}
   ],
