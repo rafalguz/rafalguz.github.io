@@ -144,7 +144,18 @@ const ROOM301=Object.freeze({
   climate:{ac:['climate.301_salon'],salon:['climate.301_salon_termostat'],lazienka:['climate.301_lazienka_termostat']},
   windows:{salon:[],sypialnia:[]}
 });
-const MAPPED_ROOMS=Object.freeze({'301':ROOM301,'304':ROOM304,'402':ROOM402,'403':ROOM403,'404':ROOM404,'405':ROOM405,'406':ROOM406});
+// 308: exact room-owned circuits and radiator heads; no AC or lock controls.
+const ROOM308=Object.freeze({
+  lights:[
+    {id:'salon',name:'Salon',entity:'switch.308_salon_oswietlenie'},
+    {id:'stol',name:'Nad stołem',entity:'switch.308_nad_stolem_oswietlenie'},
+    {id:'przedpokoj',name:'Przedpokój',entity:'switch.308_przedpokoj_oswietlenie'},
+    {id:'lazienka',name:'Łazienka',entity:'switch.308_lazienka_oswietlenie'}
+  ],
+  climate:{salon:['climate.308_salon_termostat'],lazienka:['climate.308_lazienka_termostat']},
+  windows:{salon:['binary_sensor.308_salon_okno_kontaktron_contact'],sypialnia:[]}
+});
+const MAPPED_ROOMS=Object.freeze({'301':ROOM301,'304':ROOM304,'308':ROOM308,'402':ROOM402,'403':ROOM403,'404':ROOM404,'405':ROOM405,'406':ROOM406});
 
 const BASE=Object.freeze({ac:22,salon:22,sypialnia:22,lazienka:22});
 const RANGE=Object.freeze({ac:[21,23],salon:[19,23],sypialnia:[19,23],sypialnia_2:[19,23],lazienka:[19,23]});
@@ -223,7 +234,7 @@ module.exports=function createTvComfort({haApi,send,jsonBody,resolveDevice,audit
     return {ok:true,room:String(room),mode:'room',checkedAt:new Date().toISOString(),
       seasonal:{season:seasonLabel(),mode:seasonalMode()},lights,lightList,climate,
       windows:{acBlocked:false,interlockEnabled:false,
-        salonOpen:anyWindowNotClosed(states,plan.windows.salon),
+        salonOpen:room==='308'&&!usable(states.get(plan.windows.salon[0]))?null:anyWindowNotClosed(states,plan.windows.salon),
         sypialniaOpen:anyWindowNotClosed(states,plan.windows.sypialnia)}};
   }
   async function actionMapped(body,states,plan){
@@ -368,3 +379,4 @@ module.exports.capabilities=function capabilities(room){
   const plan=Object.hasOwn(MAPPED_ROOMS,key)?MAPPED_ROOMS[key]:null;
   return plan?{lights:plan.lights.map(x=>x.id),climate:Object.keys(plan.climate).filter(z=>plan.climate[z].length)}:{lights:[],climate:[]};
 };
+
