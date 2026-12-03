@@ -1,5 +1,5 @@
 name: SISU Centrum Zarzadzania
-version: "0.1.83"
+version: "0.1.84"
 slug: sisu-centrum
 description: "Niezalezny panel WWW dla 30 apartamentow SISU Wlodkowica"
 url: "https://github.com/rafalguz/rafalguz.github.io"
@@ -27,6 +27,7 @@ options:
   tv_405_salon_host: ""
   tv_406_salon_host: ""
   tv_406_sypialnia_host: ""
+  tv_307_sypialnia_host: ""
   hotel_expert_enabled: false
   hotel_expert_base_url: "https://demohotel.hotelowyexpert.pl/index.php"
   hotel_expert_api_key: ""
@@ -54,6 +55,7 @@ schema:
   tv_405_salon_host: str
   tv_406_salon_host: str
   tv_406_sypialnia_host: str
+  tv_307_sypialnia_host: str
   hotel_expert_enabled: bool
   hotel_expert_base_url: str
   hotel_expert_api_key: password

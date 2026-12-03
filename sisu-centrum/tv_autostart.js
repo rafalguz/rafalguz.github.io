@@ -1,7 +1,7 @@
 'use strict';
 const {isIPv4}=require('node:net');
 // Fixed LAN endpoints; bounded launch, verify foreground, no continuous force or power-on.
-module.exports=function createTvAutostart({haApi,welcomeTargets={},host304,host403,host404,host405,host406Salon,host406Bedroom,logger=console,autoPoll=true,now=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms)),requestImpl}){
+module.exports=function createTvAutostart({haApi,welcomeTargets={},host304,host403,host404,host405,host406Salon,host406Bedroom,host307Bedroom,logger=console,autoPoll=true,now=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms)),requestImpl}){
   const app='RGKSISU232.Sisu23TV';
   const isSisuLan=host=>typeof host==='string'&&isIPv4(host)&&/^192\.168\.1\./.test(host)&&!/[.](?:0|255)$/.test(host);
   const lan403=isSisuLan(host403),lan404=isSisuLan(host404),lan405=isSisuLan(host405);
@@ -17,7 +17,14 @@ module.exports=function createTvAutostart({haApi,welcomeTargets={},host304,host4
     ...(lan405?{'405_salon':{host:host405,local:'media_player.405_salon_405_salon_telewizor'}}:{}),
     ...(lan404?{'404_salon':{host:host404,local:'media_player.404_salon_404_salon_telewizor'}}:{})
   });
-  const launchTargets={...Object.fromEntries(Object.entries(welcomeTargets).map(([r,t])=>[r+'_salon',t])),...devices};
+  // Opt in only the five commissioned salon targets; 301/302 already use native HA.
+  const salons=Object.fromEntries(['303','305','306','307','308']
+    .filter(room=>Object.hasOwn(welcomeTargets,room)).map(room=>[room+'_salon',welcomeTargets[room]]));
+  const usedHosts=new Set([...Object.values(devices),...Object.values(welcomeTargets)].map(t=>t.host));
+  const bedroom=isSisuLan(host307Bedroom)&&!usedHosts.has(host307Bedroom)
+    ?{'307_sypialnia':{host:host307Bedroom,local:'media_player.307_307_sypialnia'}}:{};
+  const signalTargets=Object.freeze({...devices,...salons,...bedroom});
+  const launchTargets={...Object.fromEntries(Object.entries(welcomeTargets).map(([r,t])=>[r+'_salon',t])),...signalTargets};
   const boot=now(),seen=new Map(),jobs=new Map(),polling=new Set(),ready=new Set();
   const read=id=>haApi('/states/'+id).then(x=>x?.state);
   const isOn=async tv=>(await read(tv.local))==='on';
@@ -53,7 +60,7 @@ module.exports=function createTvAutostart({haApi,welcomeTargets={},host304,host4
     return task;
   }
   async function pollOne(name){
-    if(!Object.hasOwn(devices,name)||polling.has(name))return;
+    if(!Object.hasOwn(signalTargets,name)||polling.has(name))return;
     polling.add(name);
     try{
       const signal=await read('input_button.sisu_autostart_'+name);
@@ -66,7 +73,7 @@ module.exports=function createTvAutostart({haApi,welcomeTargets={},host304,host4
     finally{polling.delete(name);}
   }
   if(autoPoll){
-    const tick=()=>{for(const name of Object.keys(devices))void pollOne(name);};
+    const tick=()=>{for(const name of Object.keys(signalTargets))void pollOne(name);};
     tick();
     const timer=setInterval(tick,2500);timer.unref?.();
   }
