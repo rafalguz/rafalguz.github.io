@@ -125,7 +125,7 @@ const ROOM304=Object.freeze({
     {id:'sypialnia',name:'Sypialnia',entity:'switch.304_sypialnia_oswietlenie'}
   ],
   climate:{
-    ac:[],salon:['climate.304_salon_2_termostat'],
+    ac:['climate.304_salon'],salon:['climate.304_salon_2_termostat'],
     sypialnia:['climate.304_sypialnia_termostat'],lazienka:['climate.304_lazienka_termostat']
   },
   windows:{
@@ -144,7 +144,7 @@ const ROOM301=Object.freeze({
   climate:{ac:['climate.301_salon'],salon:['climate.301_salon_termostat'],lazienka:['climate.301_lazienka_termostat']},
   windows:{salon:[],sypialnia:[]}
 });
-// 308: exact room-owned circuits and radiator heads; no AC or lock controls.
+// 308: exact room-owned circuits, Mitsubishi AC and radiator heads; no lock controls.
 const ROOM308=Object.freeze({
   lights:[
     {id:'salon',name:'Salon',entity:'switch.308_salon_oswietlenie'},
@@ -153,7 +153,7 @@ const ROOM308=Object.freeze({
     {id:'przedpokoj',name:'Przedpokój',entity:'switch.308_przedpokoj_oswietlenie'},
     {id:'lazienka',name:'Łazienka',entity:'switch.308_lazienka_oswietlenie'}
   ],
-  climate:{salon:['climate.308_salon_termostat'],lazienka:['climate.308_lazienka_termostat']},
+  climate:{ac:['climate.308_salon'],salon:['climate.308_salon_termostat'],lazienka:['climate.308_lazienka_termostat']},
   windows:{salon:['binary_sensor.308_salon_okno_kontaktron_contact'],sypialnia:[]}
 });
 // 307: verified room-scoped lights, radiator zones and read-only windows.
@@ -196,6 +196,7 @@ const ROOM307=Object.freeze({
     }
   ],
   "climate": {
+    "ac": ["climate.307_salon"],
     "salon": [
       "climate.307_salon_termostat"
     ],
@@ -251,6 +252,7 @@ const ROOM306=Object.freeze({
     }
   ],
   "climate": {
+    "ac": ["climate.306_salon"],
     "salon": [
       "climate.306_salon_termostat"
     ],
@@ -297,6 +299,7 @@ const ROOM305=Object.freeze({
     }
   ],
   "climate": {
+    "ac": ["climate.305_salon"],
     "salon": [
       "climate.305_salon_termostat"
     ],
@@ -342,7 +345,7 @@ const ROOM303=Object.freeze({
     }
   ],
   "climate": {
-    "ac": [],
+    "ac":['climate.303_salon'],
     "salon": [
       "climate.303_salon_termostat"
     ],
@@ -371,7 +374,7 @@ const ROOM302=Object.freeze({
     {id:'sypialnia',name:'Sypialnia 1',entity:'switch.302_sypialnia_1_oswietlenie'},
     {id:'sypialnia_2',name:'Sypialnia 2',entity:'switch.302_sypialnia_2_oswietlenie'}
   ],
-  climate:{ac:[],salon:['climate.302_salon_termostat'],sypialnia:['climate.302_sypialnia_1_termostat'],
+  climate:{ac:['climate.302_salon'],salon:['climate.302_salon_termostat'],sypialnia:['climate.302_sypialnia_1_termostat'],
     sypialnia_2:['climate.302_sypialnia_2_termostat'],lazienka:['climate.302_lazienka_termostat'],
     przedpokoj:['climate.302_przedpokoj_termostat']},
   windows:{salon:['binary_sensor.302_salon_okno_kontaktron_contact'],
